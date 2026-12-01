@@ -96,8 +96,8 @@ def consult_book_record():
         build_message("No hay libros cargados para consultar")
         return
 
-    another = "s"
-    while another == "s":
+    flag_another = True
+    while flag_another:
         clear_screen()
         print("Consulta de registro de libro:")
         print("-" * 20)
@@ -126,10 +126,12 @@ def consult_book_record():
         if not book_found:
             print("Libro no encontrado")
 
-        another = input("¿Desea consultar otro libro? (s/n): ").lower()
-        while another != "s" and another != "n":
+        flag_another = input("¿Desea consultar otro libro? (s/n): ").lower()
+        while flag_another != "s" and flag_another != "n":
             print("Respuesta inválida. Debe ingresar 's' o 'n'.")
-            another = input("¿Desea consultar otro libro? (s/n): ").lower()
+            flag_another = input("¿Desea consultar otro libro? (s/n): ").lower()
+        if flag_another == "n":
+            flag_another = False
 
 # Función para mostrar el menú
 def show_menu():
