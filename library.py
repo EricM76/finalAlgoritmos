@@ -90,6 +90,47 @@ def load_new_book_record():
                 break
             code = int(input("Ingrese el código del libro (0 para finalizar): "))
 
+# Función para consultar un registro de libro
+def consult_book_record():
+    if not os.path.isfile(BOOKS_FILE) or os.path.getsize(BOOKS_FILE) == 0:
+        build_message("No hay libros cargados para consultar")
+        return
+
+    another = "s"
+    while another == "s":
+        clear_screen()
+        print("Consulta de registro de libro:")
+        print("-" * 20)
+        while True:
+            try:
+                code = int(input("Ingrese el código del libro: "))
+                break
+            except ValueError:
+                print("Código inválido. Ingrese un número entero.")
+
+        book_found = False
+        file_size = os.path.getsize(BOOKS_FILE)
+        with open(BOOKS_FILE, "rb") as file:
+            while file.tell() < file_size:
+                book = pickle.load(file)
+                if book[0] == code:
+                    print("Código: ", book[0])
+                    print("Título: ", book[1])
+                    print("Autor: ", book[2])
+                    print("Género: ", book[3])
+                    print("Precio: $", book[4])
+                    print("Cantidad de ejemplares vendidos: ", book[5])
+                    book_found = True
+                    break
+
+        if not book_found:
+            print("Libro no encontrado")
+
+        another = input("¿Desea consultar otro libro? (s/n): ").lower()
+        while another != "s" and another != "n":
+            print("Respuesta inválida. Debe ingresar 's' o 'n'.")
+            another = input("¿Desea consultar otro libro? (s/n): ").lower()
+
 # Función para mostrar el menú
 def show_menu():
     clear_screen()
@@ -122,8 +163,8 @@ def show_menu():
             load_new_book_record()
             #build_message("En desarrollo...")
         elif option == 3:
-            #consult_book_record()
-            build_message("En desarrollo...")
+            consult_book_record()
+            #build_message("En desarrollo...")
         elif option == 4:
             #show_books_list()
             build_message("En desarrollo...")
