@@ -31,15 +31,23 @@ def build_message(message = ""):
     input("Presione Enter para continuar...")
     clear_screen()
 
+# Función para construir el título
 def build_title(title):
     print(f"{'-' * len(title)}\n{title}\n{'-' * len(title)}")
 
+# Función para preguntar si es sí o no
 def ask_yes_no(prompt):
     response = input(prompt).lower()
     while response != "s" and response != "n":
         print("Respuesta inválida. Debe ingresar 's' o 'n'.")
         response = input(prompt).lower()
     return response == "s"
+
+# Función para ordenar la lista de libros.
+# field: 0 código, 1 título, 2 autor, 3 género, 4 precio, 5 vendidos
+def sort_books_list(list_books, field=0):
+    list_books.sort(key=lambda book: book[field])
+    return list_books
 
 # Funcion para crear el archivo
 def create_books_file():
@@ -148,7 +156,9 @@ def show_books_list():
     if not list_books:
         build_message("El archivo de libros está dañado y no se puede mostrar")
         return
-
+    
+    list_books = sort_books_list(list_books, 0)
+    
     build_title("Listado de libros")
     headers = ["Código", "Título", "Autor", "Género", "Precio", "Vendidos"]
     print(tabulate(list_books, headers=headers, tablefmt="grid", floatfmt=".2f"))
