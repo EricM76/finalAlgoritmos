@@ -31,6 +31,14 @@ def build_message(message = ""):
     input("Presione Enter para continuar...")
     clear_screen()
 
+
+def ask_yes_no(prompt):
+    response = input(prompt).lower()
+    while response != "s" and response != "n":
+        print("Respuesta inválida. Debe ingresar 's' o 'n'.")
+        response = input(prompt).lower()
+    return response == "s"
+
 # Funcion para crear el archivo
 def create_books_file():
     if not os.path.isfile(BOOKS_FILE):
@@ -38,17 +46,11 @@ def create_books_file():
             build_message("Archivo de libros creado con éxito")
     else:
         print("El archivo de libros ya existe")
-        response = input("¿Desea crearlo nuevamente? (s/n): ").lower()
-        
-        while response != "s" and response != "n":
-            print("Respuesta inválida. Debe ingresar 's' o 'n'.")
-            response = input("¿Desea crearlo nuevamente? (s/n): ")
-        
-        if response == "s":
+        if ask_yes_no("¿Desea crearlo nuevamente? (s/n): "):
             with open(BOOKS_FILE, "wb"):
                 build_message("Archivo de libros creado con éxito")
         else:
-            build_message("No se realizó la operación")
+            build_message("No se realizó la operación")   
 
 # Función para cargar un nuevo libro
 def load_new_book_record():
@@ -84,11 +86,7 @@ def load_new_book_record():
             pickle.dump(book, file)
             build_message("Libro cargado con éxito")
 
-            response = input("¿Desa cargar otro libro? (s/n): ").lower()
-            while response != "s" and response != "n":
-                print("Respuesta inválida. Debe ingresar 's' o 'n'.")
-                response = input("¿Desa cargar otro libro? (s/n): ").lower()
-            if response == "n":
+            if not ask_yes_no("¿Desea cargar otro libro? (s/n): "):
                 break
             code = int(input("Ingrese el código del libro (0 para finalizar): "))
 
@@ -128,12 +126,7 @@ def consult_book_record():
         if not book_found:
             print("Libro no encontrado")
 
-        flag_another = input("¿Desea consultar otro libro? (s/n): ").lower()
-        while flag_another != "s" and flag_another != "n":
-            print("Respuesta inválida. Debe ingresar 's' o 'n'.")
-            flag_another = input("¿Desea consultar otro libro? (s/n): ").lower()
-        if flag_another == "n":
-            flag_another = False
+        flag_another = ask_yes_no("¿Desea consultar otro libro? (s/n): ")
 
 def show_books_list():
     clear_screen()
@@ -163,13 +156,6 @@ def show_books_list():
     if corrupt:
         print("\nEl archivo está dañado. El listado puede estar incompleto.")
     input("Presione Enter para continuar...")
-
-def ask_yes_no(prompt):
-    response = input(prompt).lower()
-    while response != "s" and response != "n":
-        print("Respuesta inválida. Debe ingresar 's' o 'n'.")
-        response = input(prompt).lower()
-    return response == "s"
 
 # Función para modificar un registro de libro
 def modify_book_record():
