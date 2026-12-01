@@ -166,8 +166,8 @@ def modify_book_record():
     flag_another = True
     while flag_another:
         clear_screen()
-        print("Modificación de registro de libro:")
-        print("-" * 20)
+        title = "Modificación de registro de libro"
+        print(f"{title}\n{'-' * len(title)}")
         while True:
             try:
                 code = int(input("Ingrese el código del libro a modificar: "))
@@ -240,14 +240,49 @@ def modify_book_record():
 
         flag_another = ask_yes_no("¿Desea modificar otro libro? (s/n): ")
 
+# Función para calcular la recaudación total por libro
+def calculate_book_recaudation():
+    if not os.path.isfile(BOOKS_FILE) or os.path.getsize(BOOKS_FILE) == 0:
+        build_message("No hay libros cargados para calcular la recaudación")
+        return
+    
+    clear_screen()
+    title = "Cálculo de recaudación total por libro"
+    print(title)
+    print("-" * len(title))
+    records_list = list()
+    try:
+        file_size = os.path.getsize(BOOKS_FILE)
+        with open(BOOKS_FILE, "rb") as file, open(RECAUDATION_FILE, "wb") as file_recaudation:
+            while file.tell() < file_size:
+                book = pickle.load(file)
+                books_list = list()
+                total_book_recaudation = book[4] * book[5]
+
+                books_list.append(book[0])
+                books_list.append(book[1])
+                books_list.append(total_book_recaudation)
+
+                pickle.dump(books_list, file_recaudation)
+                records_list.append(books_list)
+    except (EOFError, pickle.UnpicklingError):
+        if os.path.isfile(RECAUDATION_FILE):
+            os.remove(RECAUDATION_FILE)
+        build_message("El archivo de libros está dañado y no se puede calcular la recaudación")
+        return
+
+    headers = ["Código", "Título", "Recaudación"]
+    print(tabulate(records_list, headers=headers, tablefmt="grid", floatfmt=".2f"))
+    input("Presione Enter para continuar...")
+
 # Función para mostrar el menú
 def show_menu():
     clear_screen()
     option = 1
     while option != 8:
-        print("-" * 20)
-        print("Menú de opciones")
-        print("-" * 20)
+        title = "Menú de opciones"
+        print(title)
+        print("-" * len(title))
         print("\n")
         print("1. Crear archivo de libros")
         print("2. Cargar nuevo libro")
@@ -281,8 +316,8 @@ def show_menu():
             modify_book_record()
             #build_message("En desarrollo...")
         elif option == 6:
-            #calculate_book_recaudation()
-            build_message("En desarrollo...")
+            calculate_book_recaudation()
+            #build_message("En desarrollo...")
         elif option == 7:
             #generate_books_report()
             build_message("En desarrollo...")
