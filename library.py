@@ -14,6 +14,7 @@ Los registros de libros almacenados mantienen la siguiente estructura:
 '''
 import os
 import pickle
+from tabulate import tabulate
 
 BOOKS_FILE = "libros.dat"
 RECAUDATION_FILE = "librosRecaudacion.dat"
@@ -23,7 +24,7 @@ def clear_screen():
     os.system("cls" if os.name == "nt" else "clear")
 
 # Función para construir el mensaje
-def build_message(message):
+def build_message(message = ""):
     clear_screen()
     print(message.upper())
     input("Presione Enter para continuar...")
@@ -133,6 +134,35 @@ def consult_book_record():
         if flag_another == "n":
             flag_another = False
 
+def show_books_list():
+    clear_screen()
+    if not os.path.isfile(BOOKS_FILE) or os.path.getsize(BOOKS_FILE) == 0:
+        build_message("No hay libros cargados para mostrar")
+        return
+
+    list_books = list()
+    corrupt = False
+    try:
+        with open(BOOKS_FILE, "rb") as file:
+            file_size = os.path.getsize(BOOKS_FILE)
+            while file.tell() < file_size:
+                book = pickle.load(file)
+                list_books.append(book)
+    except (EOFError, pickle.UnpicklingError):
+        corrupt = True
+
+    if not list_books:
+        build_message("El archivo de libros está dañado y no se puede mostrar")
+        return
+
+    print("Listado de libros:")
+    print("-" * 20)
+    headers = ["Código", "Título", "Autor", "Género", "Precio", "Vendidos"]
+    print(tabulate(list_books, headers=headers, tablefmt="grid", floatfmt=".2f"))
+    if corrupt:
+        print("\nEl archivo está dañado. El listado puede estar incompleto.")
+    input("Presione Enter para continuar...")
+
 # Función para mostrar el menú
 def show_menu():
     clear_screen()
@@ -168,8 +198,8 @@ def show_menu():
             consult_book_record()
             #build_message("En desarrollo...")
         elif option == 4:
-            #show_books_list()
-            build_message("En desarrollo...")
+            show_books_list()
+            #build_message("En desarrollo...")
         elif option == 5:
             #modify_book()
             build_message("En desarrollo...")
