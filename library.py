@@ -31,6 +31,8 @@ def build_message(message = ""):
     input("Presione Enter para continuar...")
     clear_screen()
 
+def build_title(title):
+    print(f"{'-' * len(title)}\n{title}\n{'-' * len(title)}")
 
 def ask_yes_no(prompt):
     response = input(prompt).lower()
@@ -56,8 +58,7 @@ def create_books_file():
 def load_new_book_record():
     clear_screen()
     with open(BOOKS_FILE, "ab") as file:
-        print("Carga nuevo registro de libro:")
-        print("-" * 20)
+        build_title("Carga nuevo registro de libro")
         code = int(input("Ingrese el código del libro (0 para finalizar): "))
         while code != 0:
             book = list()
@@ -99,8 +100,7 @@ def consult_book_record():
     flag_another = True
     while flag_another:
         clear_screen()
-        print("Consulta de registro de libro:")
-        print("-" * 20)
+        build_title("Consulta de registro de libro")
         while True:
             try:
                 code = int(input("Ingrese el código del libro: "))
@@ -149,8 +149,7 @@ def show_books_list():
         build_message("El archivo de libros está dañado y no se puede mostrar")
         return
 
-    print("Listado de libros:")
-    print("-" * 20)
+    build_title("Listado de libros")
     headers = ["Código", "Título", "Autor", "Género", "Precio", "Vendidos"]
     print(tabulate(list_books, headers=headers, tablefmt="grid", floatfmt=".2f"))
     if corrupt:
@@ -166,8 +165,7 @@ def modify_book_record():
     flag_another = True
     while flag_another:
         clear_screen()
-        title = "Modificación de registro de libro"
-        print(f"{title}\n{'-' * len(title)}")
+        build_title("Modificación de registro de libro")
         while True:
             try:
                 code = int(input("Ingrese el código del libro a modificar: "))
@@ -184,8 +182,7 @@ def modify_book_record():
                     book = pickle.load(file)
                     if book[0] == code and not found_book:
                         found_book = True
-                        print("Libro encontrado:")
-                        print("-" * 20)
+                        build_title("Libro encontrado:")
                         print("Código: ", book[0])
                         print("Título: ", book[1])
                         print("Autor: ", book[2])
@@ -247,9 +244,7 @@ def calculate_book_recaudation():
         return
     
     clear_screen()
-    title = "Cálculo de recaudación total por libro"
-    print(title)
-    print("-" * len(title))
+    build_title("Cálculo de recaudación total por libro")
     records_list = list()
     try:
         file_size = os.path.getsize(BOOKS_FILE)
@@ -277,13 +272,10 @@ def calculate_book_recaudation():
 
 # Función para mostrar el menú
 def show_menu():
-    clear_screen()
     option = 1
     while option != 8:
-        title = "Menú de opciones"
-        print(title)
-        print("-" * len(title))
-        print("\n")
+        clear_screen()
+        build_title("Menú de opciones")
         print("1. Crear archivo de libros")
         print("2. Cargar nuevo libro")
         print("3. Consultar registros de libros")
