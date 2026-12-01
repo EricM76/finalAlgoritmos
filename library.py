@@ -29,6 +29,25 @@ def build_message(message):
     input("Presione Enter para continuar...")
     clear_screen()
 
+# Funcion para crear el archivo
+def create_books_file():
+    if not os.path.isfile(BOOKS_FILE):
+        with open(BOOKS_FILE, "wb"):
+            build_message("Archivo de libros creado con éxito")
+    else:
+        print("El archivo de libros ya existe")
+        response = input("¿Desea crearlo nuevamente? (s/n): ").lower()
+        
+        while response != "s" and response != "n":
+            print("Respuesta inválida. Debe ingresar 's' o 'n'.")
+            response = input("¿Desea crearlo nuevamente? (s/n): ")
+        
+        if response == "s":
+            with open(BOOKS_FILE, "wb"):
+                build_message("Archivo de libros creado con éxito")
+        else:
+            build_message("No se realizó la operación")
+
 # Función para mostrar el menú
 def show_menu():
     clear_screen()
@@ -55,8 +74,8 @@ def show_menu():
                 print("Opción inválida. Debe ingresar un número entre 1 y 8.")
         
         if option == 1:
-            #create_books_file()
-            build_message("En desarrollo...")
+            create_books_file()
+            #build_message("En desarrollo...")
         elif option == 2:
             #load_new_book_record()
             build_message("En desarrollo...")
