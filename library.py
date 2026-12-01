@@ -17,6 +17,7 @@ import pickle
 from tabulate import tabulate
 
 BOOKS_FILE = "libros.dat"
+BOOKS_FILE_AUX = "librosAux.dat"
 RECAUDATION_FILE = "librosRecaudacion.dat"
 
 # Función para limpiar la pantalla
@@ -163,6 +164,96 @@ def show_books_list():
         print("\nEl archivo está dañado. El listado puede estar incompleto.")
     input("Presione Enter para continuar...")
 
+def ask_yes_no(prompt):
+    response = input(prompt).lower()
+    while response != "s" and response != "n":
+        print("Respuesta inválida. Debe ingresar 's' o 'n'.")
+        response = input(prompt).lower()
+    return response == "s"
+
+# Función para modificar un registro de libro
+def modify_book_record():
+    if not os.path.isfile(BOOKS_FILE) or os.path.getsize(BOOKS_FILE) == 0:
+        build_message("No hay libros cargados para modificar")
+        return
+
+    flag_another = True
+    while flag_another:
+        clear_screen()
+        print("Modificación de registro de libro:")
+        print("-" * 20)
+        while True:
+            try:
+                code = int(input("Ingrese el código del libro a modificar: "))
+                break
+            except ValueError:
+                print("Código inválido. Ingrese un número entero.")
+
+        found_book = False
+        modified = False
+        try:
+            file_size = os.path.getsize(BOOKS_FILE)
+            with open(BOOKS_FILE, "rb") as file, open(BOOKS_FILE_AUX, "wb") as file_aux:
+                while file.tell() < file_size:
+                    book = pickle.load(file)
+                    if book[0] == code and not found_book:
+                        found_book = True
+                        print("Libro encontrado:")
+                        print("-" * 20)
+                        print("Código: ", book[0])
+                        print("Título: ", book[1])
+                        print("Autor: ", book[2])
+                        print("Género: ", book[3])
+                        print("Precio: $", book[4])
+                        print("Cantidad de ejemplares vendidos: ", book[5])
+                        print("Puede modificar el género literario, el precio y la cantidad de ejemplares vendidos.")
+
+                        if ask_yes_no("¿Desea modificar el género literario? (s/n): "):
+                            new_genre = input("Ingrese el nuevo género literario: ").upper()
+                            book[3] = new_genre
+                            modified = True
+
+                        if ask_yes_no("¿Desea modificar el precio? (s/n): "):
+                            while True:
+                                try:
+                                    new_price = float(input("Ingrese el nuevo precio: ").replace("$", "").replace(",", ""))
+                                    break
+                                except ValueError:
+                                    print("Precio inválido. Ingrese un número.")
+                            book[4] = new_price
+                            modified = True
+
+                        if ask_yes_no("¿Desea modificar la cantidad de ejemplares vendidos? (s/n): "):
+                            while True:
+                                try:
+                                    new_sold = int(input("Ingrese la nueva cantidad de ejemplares vendidos: "))
+                                    break
+                                except ValueError:
+                                    print("Cantidad inválida. Ingrese un número entero.")
+                            book[5] = new_sold
+                            modified = True
+
+                    pickle.dump(book, file_aux)
+        except (EOFError, pickle.UnpicklingError):
+            if os.path.isfile(BOOKS_FILE_AUX):
+                os.remove(BOOKS_FILE_AUX)
+            build_message("El archivo de libros está dañado y no se puede modificar")
+            return
+
+        if found_book and modified:
+            os.remove(BOOKS_FILE)
+            os.rename(BOOKS_FILE_AUX, BOOKS_FILE)
+            build_message("Libro modificado con éxito")
+        else:
+            if os.path.isfile(BOOKS_FILE_AUX):
+                os.remove(BOOKS_FILE_AUX)
+            if found_book:
+                print("No se realizaron modificaciones")
+            else:
+                print("Libro no encontrado")
+
+        flag_another = ask_yes_no("¿Desea modificar otro libro? (s/n): ")
+
 # Función para mostrar el menú
 def show_menu():
     clear_screen()
@@ -201,8 +292,8 @@ def show_menu():
             show_books_list()
             #build_message("En desarrollo...")
         elif option == 5:
-            #modify_book()
-            build_message("En desarrollo...")
+            modify_book_record()
+            #build_message("En desarrollo...")
         elif option == 6:
             #calculate_book_recaudation()
             build_message("En desarrollo...")
