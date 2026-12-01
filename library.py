@@ -48,6 +48,48 @@ def create_books_file():
         else:
             build_message("No se realizó la operación")
 
+# Función para cargar un nuevo libro
+def load_new_book_record():
+    clear_screen()
+    with open(BOOKS_FILE, "ab") as file:
+        print("Carga nuevo registro de libro:")
+        print("-" * 20)
+        code = int(input("Ingrese el código del libro (0 para finalizar): "))
+        while code != 0:
+            book = list()
+            book.append(code)
+            title = input("Ingrese el título del libro: ").upper()
+            book.append(title)
+            author = input("Ingrese el autor del libro: ").upper()
+            book.append(author)
+            genre = input("Ingrese el género literario del libro: ").upper()
+            book.append(genre)
+            while True:
+                try:
+                    price = float(input("Ingrese el precio del libro: ").replace("$", "").replace(",", ""))
+                    break
+                except ValueError:
+                    print("Precio inválido. Ingrese un número.")
+            book.append(price)
+            while True:
+                try:
+                    sold = int(input("Ingrese la cantidad de ejemplares vendidos: "))
+                    break
+                except ValueError:
+                    print("Cantidad inválida. Ingrese un número entero.")
+            book.append(sold)
+            
+            pickle.dump(book, file)
+            build_message("Libro cargado con éxito")
+
+            response = input("¿Desa cargar otro libro? (s/n): ").lower()
+            while response != "s" and response != "n":
+                print("Respuesta inválida. Debe ingresar 's' o 'n'.")
+                response = input("¿Desa cargar otro libro? (s/n): ").lower()
+            if response == "n":
+                break
+            code = int(input("Ingrese el código del libro (0 para finalizar): "))
+
 # Función para mostrar el menú
 def show_menu():
     clear_screen()
@@ -77,8 +119,8 @@ def show_menu():
             create_books_file()
             #build_message("En desarrollo...")
         elif option == 2:
-            #load_new_book_record()
-            build_message("En desarrollo...")
+            load_new_book_record()
+            #build_message("En desarrollo...")
         elif option == 3:
             #consult_book_record()
             build_message("En desarrollo...")
