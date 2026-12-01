@@ -158,7 +158,7 @@ def show_books_list():
         return
     
     list_books = sort_books_list(list_books, 0)
-    
+
     build_title("Listado de libros")
     headers = ["Código", "Título", "Autor", "Género", "Precio", "Vendidos"]
     print(tabulate(list_books, headers=headers, tablefmt="grid", floatfmt=".2f"))
@@ -280,6 +280,57 @@ def calculate_book_recaudation():
     print(tabulate(records_list, headers=headers, tablefmt="grid", floatfmt=".2f"))
     input("Presione Enter para continuar...")
 
+# Función para generar el informe de libros por género literario
+def generate_books_report():
+    if not os.path.isfile(BOOKS_FILE) or os.path.getsize(BOOKS_FILE) == 0:
+        build_message("No hay libros cargados para generar el informe")
+        return
+
+    clear_screen()
+    list_books = list()
+    corrupt = False
+    try:
+        file_size = os.path.getsize(BOOKS_FILE)
+        with open(BOOKS_FILE, "rb") as file:
+            while file.tell() < file_size:
+                book = pickle.load(file)
+                list_books.append(book)
+    except (EOFError, pickle.UnpicklingError):
+        corrupt = True
+
+    if not list_books:
+        build_message("El archivo de libros está dañado y no se puede generar el informe")
+        return
+
+    list_books = sort_books_list(list_books, 0)
+    list_books = sort_books_list(list_books, 3)
+
+    build_title("Informe de libros por género literario")
+    headers = ["Cód", "Título", "Autor", "Precio", "Vendidos"]
+    index = 0
+    while index < len(list_books):
+        genre = list_books[index][3]
+        rows = list()
+        total_sold = 0
+        total_recaudation = 0.0
+
+        while index < len(list_books) and list_books[index][3] == genre:
+            book = list_books[index]
+            sold = book[5]
+            total_sold += sold
+            total_recaudation += book[4] * sold
+            rows.append([book[0], book[1], book[2], book[4], sold])
+            index += 1
+
+        print(f"Género literario: {genre}")
+        print(tabulate(rows, headers=headers, tablefmt="grid", floatfmt=".2f"))
+        print(f"Total de ejemplares vendidos: {total_sold}")
+        print(f"Recaudación total: {total_recaudation:.2f}\n")
+
+    if corrupt:
+        print("El archivo está dañado. El informe puede estar incompleto.")
+    input("Presione Enter para continuar...")
+
 # Función para mostrar el menú
 def show_menu():
     option = 1
@@ -321,8 +372,8 @@ def show_menu():
             calculate_book_recaudation()
             #build_message("En desarrollo...")
         elif option == 7:
-            #generate_books_report()
-            build_message("En desarrollo...")
+            generate_books_report()
+            #build_message("En desarrollo...")
         elif option == 8:
             print("Gracias por usar el programa. ¡Hasta luego!")
             break
